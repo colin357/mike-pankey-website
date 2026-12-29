@@ -4,7 +4,7 @@ import Base from '../layouts/Base.astro';
 import BothSides from '../components/BothSides.astro';
 import Faq from '../components/Faq.astro';
 import Reach from '../components/Reach.astro';
-import headshot from '../assets/mike-pankey.jpg';
+import cutout from '../assets/mike-pankey-cutout.png';
 import skyline from '../assets/spokane-skyline.jpg';
 import falls from '../assets/spokane-falls.jpg';
 import couple from '../assets/couple-kitchen.jpg';
@@ -24,6 +24,7 @@ const graph = [pageNode({ path: '/', title, description, updated: '2026-12-29' }
 ---
 <Base {title} {description} {graph}>
   <section class="hero dark">
+    <Image class="sky" src={skyline} alt="" widths={[960, 1920]} sizes="(max-width: 860px) 340vh, 150vw" quality={45} loading="eager" />
     <div class="copy">
       <h1>Spokane’s reverse mortgage expert</h1>
       <p class="lede">Mike Pankey helps homeowners 62 and older decide whether their home can carry part of retirement. You see what a loan gives you, what it costs, and what it leaves your family.</p>
@@ -33,9 +34,8 @@ const graph = [pageNode({ path: '/', title, description, updated: '2026-12-29' }
       </div>
       <p class="also">Buying or refinancing? <a href="/home-loans/">Mike does those too</a>.</p>
     </div>
-    <div class="face"><Image src={headshot} alt="Mike Pankey, retirement mortgage specialist in Spokane" widths={[480, 800]} sizes="(max-width: 860px) 90vw, 46vw" loading="eager" fetchpriority="high" /></div>
+    <div class="face"><Image src={cutout} alt="Mike Pankey, retirement mortgage specialist in Spokane" widths={[400, 600, cutout.width]} sizes="(max-width: 860px) 82vw, 40vw" quality={86} loading="eager" fetchpriority="high" /></div>
   </section>
-  <Image class="sky" src={skyline} alt="Downtown Spokane from Palisades Park, with the Monroe Street Bridge arches at left" widths={[640, 1200, 1920]} sizes="100vw" />
 
   <section class="band" id="both-sides">
     <div class="wrap">
@@ -102,14 +102,16 @@ const graph = [pageNode({ path: '/', title, description, updated: '2026-12-29' }
   <Reach />
 </Base>
 <style>
-  .hero { display: grid; grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr); overflow: hidden; }
+  .hero { display: grid; grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr); overflow: hidden; position: relative; isolation: isolate; }
+  .hero::after { content: ''; position: absolute; inset: 0; z-index: -1; background: linear-gradient(90deg, rgb(14 14 13 / .88) 0%, rgb(14 14 13 / .78) 45%, rgb(14 14 13 / .25) 75%); }
   .copy { padding: clamp(40px, 6vw, 96px) clamp(24px, 4vw, 64px) clamp(40px, 6vw, 96px) max(5vw, 20px, (100vw - 1200px) / 2); align-self: center; position: relative; z-index: 1; }
   .copy h1 { max-width: 10.5em; }
   .copy .lede { max-width: 31em; }
   .also { margin: 26px 0 0; }
-  .face { position: relative; min-height: clamp(460px, 48vw, 700px); }
-  .face :global(img) { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: 50% 22%; }
-  .sky { width: 100%; height: clamp(150px, 24vw, 400px); object-fit: cover; object-position: 20% 60%; }
+  .face { position: relative; min-height: clamp(460px, 48vw, 720px); }
+  .face :global(img) { position: absolute; top: 7%; left: 0; width: min(88%, 620px); max-width: none; }
+  /* blurred slightly so Mike and the headline stay in focus */
+  .hero :global(.sky) { position: absolute; inset: -12px; z-index: -2; width: calc(100% + 24px); max-width: none; height: calc(100% + 24px); object-fit: cover; object-position: 35% 50%; filter: blur(3px); }
   .sp { margin-bottom: 44px; }
   .duo { display: grid; grid-template-columns: 1fr 1fr; gap: clamp(36px, 6vw, 88px); }
   .duo img { width: 100%; aspect-ratio: 3 / 2; object-fit: cover; margin-bottom: 28px; }
@@ -127,8 +129,11 @@ const graph = [pageNode({ path: '/', title, description, updated: '2026-12-29' }
   .n { font: 500 clamp(4rem, 9vw, 7rem)/.9 var(--font); letter-spacing: -.05em; margin-bottom: 14px; }
   @media (max-width: 860px) {
     .hero, .duo, .why, .ask, .local { grid-template-columns: minmax(0, 1fr); }
-    .copy { padding: 40px 20px 44px; }
-    .face { min-height: 118vw; max-height: 620px; }
+    .copy { padding: 40px max(5vw, 20px) 44px; }
+    .face { min-height: min(104vw, 600px); }
+    .face :global(img) { top: 0; left: 50%; width: min(82%, 480px); transform: translateX(-50%); }
+    .hero::after { background: linear-gradient(180deg, rgb(14 14 13 / .84) 0%, rgb(14 14 13 / .8) 50%, rgb(14 14 13 / .2) 80%); }
+    .hero :global(.sky) { object-position: 62% 50%; }
     .why img { max-height: 340px; }
     .pad { padding: 40px 20px 56px; }
   }
