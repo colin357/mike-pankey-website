@@ -7,8 +7,8 @@ export const mike = {
   specialty: 'Retirement mortgage specialist',
   nmls: '718905',
   // Published on Fairway's Spokane branch page and Mike's Fairway profile.
-  phone: '509-990-6987',
-  tel: '+15099906987',
+  phone: '509-990-6387',
+  tel: '+15099906387',
   email: 'mikep@fairwaymc.com',
   apply: 'https://fairway.tidalwave.ai/signup/96maar',
   fairway: 'https://www.fairway.com/lo/mike-pankey-718905',

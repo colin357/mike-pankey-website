@@ -3,7 +3,7 @@ title: Spokane Mortgage and Reverse Mortgage Help | Mike Pankey
 h1: Home loans and reverse mortgages in Spokane, Washington
 nav: Spokane and Washington
 description: Meet Mike Pankey at 316 W. Boone Avenue in Spokane for reverse mortgages, purchase loans and refinancing. Includes 2027 senior property tax limits.
-answer: "Mike Pankey (NMLS #718905) manages Fairway’s Spokane branch at 316 W. Boone Avenue, Suite 760, and is licensed across Washington. He handles reverse mortgages for homeowners 62 and older along with purchase and refinance loans. Call 509-990-6987 to set up a time."
+answer: "Mike Pankey (NMLS #718905) manages Fairway’s Spokane branch at 316 W. Boone Avenue, Suite 760, and is licensed across Washington. He handles reverse mortgages for homeowners 62 and older along with purchase and refinance loans. Call 509-990-6387 to set up a time."
 updated: '2026-12-29'
 order: 1
 kind: area
