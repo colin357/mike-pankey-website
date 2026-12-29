@@ -1,0 +1,45 @@
+---
+import Base from '../layouts/Base.astro';
+import Head from '../components/Head.astro';
+import { mike, branch, licenses } from '../lib/site';
+import { pageNode, crumbNode } from '../lib/schema';
+const path = '/disclosures/';
+const title = 'Licenses and Disclosures | Mike Pankey, NMLS 718905';
+const description = 'State licenses, company information, the full reverse mortgage disclosure and photo credits for the website of Mike Pankey, NMLS 718905.';
+const crumbs = [{ name: 'Home', path: '/' }, { name: 'Licenses and disclosures', path }];
+const graph = [pageNode({ path, title, description }), crumbNode(crumbs)];
+const c = 'https://commons.wikimedia.org/wiki/File:';
+const by = 'https://creativecommons.org/licenses/';
+const credits = [
+  ['Downtown Spokane from Palisades Park', 'Mark Wagner', 'SpokaneFromPalisades_20070614.jpg', 'CC BY 2.5', 'by/2.5/'],
+  ['Spokane Falls near the Monroe Street Bridge', 'Robert Ashworth', 'Spokane_Falls_near_Monroe_Street_Bridge_(37058895845).jpg', 'CC BY 2.0', 'by/2.0/'],
+  ['Western larch during autumn', 'ECTran71', 'Western_larch_during_autumn.jpg', 'CC BY-SA 4.0', 'by-sa/4.0/'],
+  ["Aerial view of Coeur d'Alene, Idaho", 'Jsayre64', "Aerial_view_of_Coeur_d'Alene,_Idaho.jpg", 'CC BY-SA 4.0', 'by-sa/4.0/'],
+  ['Mt. Hood', 'Zach Dischner', 'Mt._Hood_(8081466807).jpg', 'CC BY 2.0', 'by/2.0/'],
+  ['Missoula from Mount Sentinel', 'Djembayz', 'View_of_Missoula,_Montana_and_UM_campus_from_Mount_Sentinel.jpg', 'CC BY-SA 3.0', 'by-sa/3.0/'],
+];
+---
+<Base {title} {description} {graph}>
+  <Head h1="Licenses and disclosures" {crumbs} />
+  <div class="band"><div class="wrap" style="max-width:52rem;margin-inline:auto">
+    <h2>Licenses</h2>
+    <p>{mike.name}, {mike.title}, NMLS #{mike.nmls}. {branch.company}, NMLS #{branch.companyNmls}, 4750 S. Biltmore Lane, Madison, WI 53718, 866-912-4800. Branch office: {branch.street}, {branch.city}, {branch.region} {branch.zip}.</p>
+    <table><tbody>{licenses.map((l) => <tr><th scope="row">{l.state}</th><td>{l.detail}</td></tr>)}</tbody></table>
+    <p style="margin-top:1em"><a href={mike.nmlsUrl}>Mike Pankey on NMLS Consumer Access</a><br /><a href="https://nmlsconsumeraccess.org/EntityDetails.aspx/company/2289">Fairway on NMLS Consumer Access</a><br /><a href="https://www.fairway.com/legal/legal-disclosures">Fairway’s legal disclosures</a></p>
+
+    <h2>General</h2>
+    <p>This is not an offer to enter into an agreement. Not all customers will qualify. Information, rates and programs are subject to change without prior notice. All products are subject to credit and property approval. Not all products are available in all states or for all dollar amounts. Other restrictions and limitations may apply. Fairway is not affiliated with any government agencies. Equal Housing Opportunity.</p>
+    <p>Calculators and charts on this site are hypothetical illustrations. Their starting figures are examples, not current rates or terms.</p>
+
+    <h2 id="reverse">Reverse mortgages</h2>
+    <p>Fairway is not affiliated with any government agencies. These materials are not from HUD or FHA and were not approved by HUD or a government agency. Reverse mortgage borrowers are required to obtain an eligibility certificate by receiving counseling sessions with a HUD-approved agency. Youngest borrower must be at least 62 years old. Your monthly reverse mortgage advances may affect your eligibility for some other programs.</p>
+    <p>At the conclusion of the term of the reverse mortgage loan contract, some or all of the equity in the property that is the subject of the reverse mortgage no longer belongs to you and you may need to sell or transfer the property to repay the proceeds of the reverse mortgage with interest from your assets. We will charge an origination fee, a mortgage insurance premium, closing costs or servicing fees for the reverse mortgage, all or any of which we will add to the balance of the reverse mortgage loan. The balance of the reverse mortgage loan grows over time and interest will be charged on the outstanding loan balance.</p>
+    <p>You retain title to the property that is the subject of the reverse mortgage until you sell or transfer the property and you are therefore responsible for paying property taxes, insurance, and maintenance and related taxes. Failing to pay these amounts may cause the reverse mortgage loan to become due immediately and may subject the property to a tax lien or other encumbrance or to possible foreclosure. Interest on reverse mortgage is not deductible to your income tax return until you repay all or part of the reverse mortgage loan.</p>
+    <p>You can <a href="https://www.consumerfinance.gov/find-a-housing-counselor/">find a HUD-approved housing counselor</a> through the CFPB.</p>
+
+    <h2>Photo credits</h2>
+    <ul>{credits.map(([t, a, f, l, u]) => <li><a href={c + encodeURIComponent(f)}>{t}</a> by {a}, <a href={by + u}>{l}</a>, resized and cropped</li>)}
+      <li>Photos of couples from <a href="https://www.pexels.com/">Pexels</a>. The people shown are models, not clients.</li></ul>
+  </div></div>
+</Base>
+<style>h2:not(:first-child) { margin-top: 1.6em; }</style>

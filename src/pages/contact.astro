@@ -1,0 +1,89 @@
+---
+import Base from '../layouts/Base.astro';
+import Head from '../components/Head.astro';
+import { mike, branch } from '../lib/site';
+import { pageNode, crumbNode } from '../lib/schema';
+const path = '/contact/';
+const title = 'Contact Mike Pankey in Spokane | 509-990-6987';
+const description = 'Call 509-990-6987, send a message, or visit Mike Pankey at 316 W. Boone Avenue, Suite 760, Spokane, WA 99201 to talk about a reverse mortgage or home loan.';
+const crumbs = [{ name: 'Home', path: '/' }, { name: 'Contact', path }];
+const graph = [pageNode({ path, title, description, type: 'ContactPage' }), crumbNode(crumbs)];
+const endpoint = import.meta.env.PUBLIC_LEAD_ENDPOINT || '';
+---
+<Base {title} {description} {graph}>
+  <Head h1="Contact Mike" {crumbs}>
+    <p class="lede">Call <a href={`tel:${mike.tel}`}>{mike.phone}</a>, email <a href={`mailto:${mike.email}`}>{mike.email}</a>, or use the form.</p>
+  </Head>
+  <section class="band"><div class="wrap two">
+    <form id="contact-form" data-endpoint={endpoint} data-email={mike.email}>
+      <h2>Send a message</h2>
+      <p><label for="c-name">Your name</label><input id="c-name" name="name" autocomplete="name" required /></p>
+      <div class="pair">
+        <p><label for="c-phone">Phone</label><input id="c-phone" name="phone" type="tel" autocomplete="tel" /></p>
+        <p><label for="c-email">Email</label><input id="c-email" name="email" type="email" autocomplete="email" required /></p>
+      </div>
+      <p><label for="c-topic">What is it about?</label>
+        <select id="c-topic" name="topic"><option>Reverse mortgage</option><option>Buying a home</option><option>Refinancing</option><option>Helping a parent or relative</option><option>Something else</option></select></p>
+      <p><label for="c-state">Where is the home?</label>
+        <select id="c-state" name="state"><option>Washington</option><option>Idaho</option><option>Oregon</option><option>Montana</option><option>Not sure yet</option></select></p>
+      <p><label for="c-msg">Your question</label><textarea id="c-msg" name="message" rows="5" aria-describedby="c-safe"></textarea><span class="small" id="c-safe">Please leave out Social Security numbers, account numbers and dates of birth.</span></p>
+      <p class="hp" aria-hidden="true"><label for="c-web">Leave this empty</label><input id="c-web" name="website" tabindex="-1" autocomplete="off" /></p>
+      <p class="ok"><input type="checkbox" id="c-ok" name="consent" value="yes" required /><label for="c-ok">I agree that Mike Pankey may contact me about this request by phone, text or email. Consent is not a condition of getting a loan. See the <a href="/privacy/">privacy page</a>.</label></p>
+      <button class="btn" type="submit">{endpoint ? 'Send message' : 'Open as an email'}</button>
+      <p role="status" class="status"></p>
+    </form>
+    <div>
+      <h2>Visit the office</h2>
+      <p>{branch.name}<br />{branch.street}<br />{branch.city}, {branch.region} {branch.zip}</p>
+      <p><a href={branch.maps}>Get directions</a></p>
+      <h2>Ready to apply?</h2>
+      <p>The application runs on Fairway’s secure site.</p>
+      <p><a class="btn line" href={mike.apply}>Start an application</a></p>
+      <h2>What helps on a first call</h2>
+      <ul>
+        <li>A rough idea of the home’s value</li>
+        <li>What you still owe on it, if anything</li>
+        <li>Ages of everyone on the title, for a reverse mortgage</li>
+        <li>What you want to be different afterwards</li>
+      </ul>
+    </div>
+  </div></section>
+</Base>
+<style>
+  .two { display: grid; grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr); gap: 72px; }
+  .two h2:not(:first-child) { margin-top: 1.4em; }
+  .pair { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; }
+  .ok { display: flex; gap: 14px; }
+  .ok label { font-weight: 400; font-size: 1rem; }
+  .hp { position: absolute; left: -9999px; }
+  .status { margin-top: 16px; font-weight: 650; min-height: 1.6em; }
+  @media (max-width: 860px) { .two { grid-template-columns: minmax(0, 1fr); gap: 48px; } }
+  @media (max-width: 520px) { .pair { grid-template-columns: 1fr; gap: 0; } }
+</style>
+<script>
+  const form = document.querySelector<HTMLFormElement>('#contact-form')!;
+  const status = form.querySelector('.status')!;
+  form.addEventListener('submit', async (e) => {
+    e.preventDefault();
+    const { website, ...data } = Object.fromEntries(new FormData(form)) as Record<string, string>;
+    if (website) return;
+    const { endpoint, email } = form.dataset;
+    if (!endpoint) {
+      const body = `Name: ${data.name}\nPhone: ${data.phone}\nEmail: ${data.email}\nAbout: ${data.topic}\nHome is in: ${data.state}\n\n${data.message}`;
+      location.href = `mailto:${email}?subject=${encodeURIComponent('Website question: ' + data.topic)}&body=${encodeURIComponent(body)}`;
+      status.textContent = `Your email app should open with the message filled in. Press send there to finish. If nothing opened, write to ${email}.`;
+      return;
+    }
+    const btn = form.querySelector('button')!;
+    btn.disabled = true;
+    status.textContent = 'Sending…';
+    try {
+      const res = await fetch(endpoint, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ ...data, source: location.href }) });
+      if (!res.ok) throw new Error(String(res.status));
+      form.reset();
+      status.textContent = 'Your message was sent. Mike will get back to you.';
+    } catch {
+      status.textContent = `Your message did not go through. Please try again, or email ${email}.`;
+    } finally { btn.disabled = false; }
+  });
+</script>

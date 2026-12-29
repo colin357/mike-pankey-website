@@ -1,0 +1,139 @@
+---
+import { Image } from 'astro:assets';
+import Base from '../layouts/Base.astro';
+import BothSides from '../components/BothSides.astro';
+import Faq from '../components/Faq.astro';
+import Reach from '../components/Reach.astro';
+import headshot from '../assets/mike-pankey.jpg';
+import skyline from '../assets/spokane-skyline.jpg';
+import larch from '../assets/larch.jpg';
+import couple from '../assets/couple-kitchen.jpg';
+import keys from '../assets/moving-in.jpg';
+import { mike, branch } from '../lib/site';
+import { pageNode, faqNode } from '../lib/schema';
+const title = 'Spokane Reverse Mortgages and Home Loans | Mike Pankey';
+const description = 'Mike Pankey helps Spokane homeowners 62 and older weigh reverse mortgages, and helps buyers and owners with home loans in WA, ID, OR and MT. NMLS 718905.';
+const faqs = [
+  { q: 'Who is Mike Pankey?', a: 'Mike Pankey (NMLS #718905) is a retirement mortgage specialist and the producing branch manager of Fairway’s office in Spokane, Washington. He is licensed in Washington, Idaho, Oregon and Montana and handles reverse mortgages, purchase loans and refinances.' },
+  { q: 'Who can get a reverse mortgage in Spokane?', a: 'Homeowners aged 62 or older who live in the home most of the year, own it outright or have a low mortgage balance, can keep up with property taxes, insurance and maintenance, and complete a session with a HUD-approved counselor.' },
+  { q: 'Will I still owe anything each month?', a: 'There is no required monthly mortgage payment on a reverse mortgage. You still pay property taxes, homeowners insurance, any HOA dues and upkeep. If those lapse, the loan can come due and foreclosure is possible.' },
+  { q: 'Does Mike only do reverse mortgages?', a: 'No. He and the Spokane team also arrange first-time buyer, VA, FHA, conventional, jumbo, investment property and construction loans, as well as refinances.' },
+  { q: 'Does it cost anything to talk?', a: 'No. A first conversation is free and needs no documents. You can bring family or an adviser.' },
+];
+const graph = [pageNode({ path: '/', title, description, updated: '2026-12-29' }), faqNode(faqs, '/')];
+---
+<Base {title} {description} {graph}>
+  <section class="hero gold">
+    <div class="copy">
+      <h1>Spokane reverse mortgages, with both sides shown</h1>
+      <p class="lede">Mike Pankey helps homeowners 62 and older decide whether their home can carry part of retirement. You see what a loan gives you, what it costs, and what it leaves your family.</p>
+      <div class="actions">
+        <a class="btn" href={`tel:${mike.tel}`}>Call {mike.phone}</a>
+        <a class="btn line" href="#both-sides">See both sides</a>
+      </div>
+      <p class="also">Buying or refinancing? <a href="/home-loans/">Mike does those too</a>.</p>
+    </div>
+    <div class="face"><Image src={headshot} alt="Mike Pankey, retirement mortgage specialist in Spokane" widths={[480, 800]} sizes="(max-width: 860px) 90vw, 46vw" loading="eager" fetchpriority="high" /></div>
+  </section>
+  <Image class="sky" src={skyline} alt="Downtown Spokane from Palisades Park, with the Monroe Street Bridge arches at left" widths={[640, 1200, 1920]} sizes="100vw" />
+
+  <section class="band" id="both-sides">
+    <div class="wrap">
+      <h2>What happens to your home’s value</h2>
+      <p class="lede sp">With a reverse mortgage, no monthly mortgage payment is required, so the balance grows. Your home may grow in value as well. Move the sliders to see how the two play out over 20 years.</p>
+      <BothSides />
+    </div>
+  </section>
+
+  <section class="band soft">
+    <div class="wrap duo">
+      <div>
+        <Image src={couple} alt="An older couple laughing together in their kitchen" widths={[480, 900]} sizes="(max-width: 860px) 90vw, 560px" />
+        <h2>You’re 62 or older</h2>
+        <p>Pay off the mortgage you have, set up a line of credit for later, or buy a home that suits you better. A reverse mortgage can do each of these. It also has rules and costs you should know first.</p>
+        <ul>
+          <li><a href="/reverse-mortgages/">How a reverse mortgage works</a></li>
+          <li><a href="/reverse-mortgages/costs/">What it costs</a></li>
+          <li><a href="/reverse-mortgages/heirs/">What happens for your heirs</a></li>
+          <li><a href="/guides/downsizing-or-staying/">Whether to downsize or stay</a></li>
+        </ul>
+      </div>
+      <div>
+        <Image src={keys} alt="A young couple carrying moving boxes through their new front door" widths={[480, 900]} sizes="(max-width: 860px) 90vw, 560px" />
+        <h2>You’re buying or refinancing</h2>
+        <p>Affordability is the hard part right now. Knowing your real monthly payment, and which loan gets you there with the least cash, makes the rest of the search easier.</p>
+        <ul>
+          <li><a href="/home-loans/first-time-buyers/">Buying your first home</a></li>
+          <li><a href="/home-loans/va-loans/">Using a VA loan</a></li>
+          <li><a href="/home-loans/refinancing/">Deciding whether to refinance</a></li>
+          <li><a href="/home-loans/">All home loans</a></li>
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <section class="larch">
+    <Image src={larch} alt="A western larch branch with golden autumn needles" widths={[640, 1280]} sizes="(max-width: 860px) 100vw, 55vw" />
+    <div class="pad">
+      <h2>Why the larch</h2>
+      <p>Most conifers around here stay one color for life. The western larch turns gold in its later season, drops its needles, and grows new ones in spring.</p>
+      <p>It suits the work. Retirement now lasts longer, costs more and is harder to predict. A home you spent decades paying for may be able to help, if the plan is right.</p>
+      <p><a href="/about/">More about Mike</a></p>
+    </div>
+  </section>
+
+  <section class="band"><div class="wrap ask">
+    <div><h2>Before you call</h2><p>Quick answers to what people ask first. There are more on the <a href="/questions/">questions page</a>.</p></div>
+    <Faq faqs={faqs} />
+  </div></section>
+
+  <section class="band soft"><div class="wrap local">
+    <div>
+      <h2>A Spokane office, licensed in four states</h2>
+      <p class="lede">{branch.street}, {branch.city}, {branch.region} {branch.zip}</p>
+      <ul class="st">
+        <li><a href="/areas/spokane-wa/">Washington</a></li><li><a href="/areas/coeur-d-alene-id/">Idaho</a></li><li><a href="/areas/oregon/">Oregon</a></li><li><a href="/areas/montana/">Montana</a></li>
+      </ul>
+    </div>
+    <div class="rate">
+      <p class="n">{branch.reviews.rating}</p>
+      <p>out of 5 from {branch.reviews.count} reviews of the whole Spokane branch on <a href={branch.reviews.url}>Experience.com</a>, as of {branch.reviews.asOf}</p>
+    </div>
+  </div></section>
+  <Reach />
+</Base>
+<style>
+  .hero { display: grid; grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr); overflow: hidden; }
+  .copy { padding: clamp(40px, 6vw, 96px) 0 clamp(40px, 6vw, 96px) max(5vw, 20px, (100vw - 1200px) / 2); align-self: center; position: relative; z-index: 1; }
+  .copy h1 { max-width: 10.5em; }
+  .copy .lede { max-width: 31em; }
+  .also { margin: 26px 0 0; }
+  .face { position: relative; min-height: clamp(460px, 48vw, 700px); }
+  .face :global(img) { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: 50% 22%; -webkit-mask-image: linear-gradient(90deg, transparent, #000 30%); mask-image: linear-gradient(90deg, transparent, #000 30%); }
+  .sky { width: 100%; height: clamp(150px, 24vw, 400px); object-fit: cover; object-position: 20% 60%; }
+  .sp { margin-bottom: 44px; }
+  .soft { background: var(--gold-soft); }
+  .duo { display: grid; grid-template-columns: 1fr 1fr; gap: clamp(36px, 6vw, 88px); }
+  .duo img { width: 100%; aspect-ratio: 3 / 2; object-fit: cover; border-radius: 6px; margin-bottom: 28px; }
+  .duo ul { list-style: none; padding: 0; }
+  .duo li a { display: inline-block; padding: 7px 0; font-weight: 600; }
+  .larch { display: grid; grid-template-columns: 1.2fr 1fr; background: var(--ink); color: #fff; }
+  .larch img { width: 100%; height: 100%; max-height: 640px; object-fit: cover; }
+  .larch a { color: var(--gold); }
+  .pad { padding: clamp(40px, 6vw, 96px) max(5vw, 20px) clamp(40px, 6vw, 96px) clamp(20px, 5vw, 80px); align-self: center; }
+  .pad p { max-width: 32em; }
+  .ask { display: grid; grid-template-columns: 1fr 2fr; gap: 32px 72px; }
+  .local { display: grid; grid-template-columns: 1.6fr 1fr; gap: 48px 72px; align-items: center; }
+  .st { list-style: none; padding: 0; display: flex; flex-wrap: wrap; gap: 4px 28px; margin: 0; }
+  .st a { display: block; padding: 8px 0; font: 700 1.4rem/1.2 var(--display); }
+  .rate { margin: 0; }
+  .n { font: 700 clamp(4rem, 9vw, 7rem)/.9 var(--display); margin-bottom: 14px; }
+  @media (max-width: 860px) {
+    .hero, .duo, .larch, .ask, .local { grid-template-columns: minmax(0, 1fr); }
+    .copy { padding: 40px 20px 8px; }
+    .face { min-height: 118vw; max-height: 620px; }
+    .face :global(img) { -webkit-mask-image: linear-gradient(180deg, transparent, #000 22%); mask-image: linear-gradient(180deg, transparent, #000 22%); }
+    .larch img { max-height: 340px; }
+    .pad { padding: 40px 20px 56px; }
+  }
+</style>

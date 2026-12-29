@@ -1,0 +1,25 @@
+---
+import Base from '../layouts/Base.astro';
+import Head from '../components/Head.astro';
+import Reach from '../components/Reach.astro';
+import { inSection, href } from '../lib/docs';
+import { pageNode, crumbNode } from '../lib/schema';
+import { abs } from '../lib/site';
+const path = '/guides/';
+const title = "Mortgage and Retirement Guides | Mike Pankey, Spokane";
+const description = "Straight guides to 2027 loan limits, senior property tax relief in four Northwest states, and whether to downsize or stay put in retirement.";
+const docs = await inSection('guides');
+const crumbs = [{ name: 'Home', path: '/' }, { name: "Guides", path }];
+const graph = [
+  pageNode({ path, title, description, type: 'CollectionPage' }),
+  crumbNode(crumbs),
+  { '@type': 'ItemList', itemListElement: docs.map((d, i) => ({ '@type': 'ListItem', position: i + 1, name: d.data.nav, url: abs(href(d.id)) })) },
+];
+---
+<Base {title} {description} {graph}>
+  <Head h1="Guides for bigger decisions" {crumbs}><p class="lede">Longer reads on questions that come before the loan, with sources you can check yourself.</p></Head>
+  <section class="band"><div class="wrap">
+    <ul class="dir">{docs.map((d) => <li><a href={href(d.id)}><strong>{d.data.nav}</strong>{d.data.description}</a></li>)}</ul>
+  </div></section>
+  <Reach />
+</Base>

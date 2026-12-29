@@ -1,0 +1,25 @@
+---
+import Base from '../layouts/Base.astro';
+import Head from '../components/Head.astro';
+import Reach from '../components/Reach.astro';
+import { inSection, href } from '../lib/docs';
+import { pageNode, crumbNode } from '../lib/schema';
+import { abs } from '../lib/site';
+const path = '/areas/';
+const title = "Areas Served: Washington, Idaho, Oregon, Montana | Mike Pankey";
+const description = "Mike Pankey is licensed for home loans and reverse mortgages in Washington, Idaho, Oregon and Montana, from an office at 316 W. Boone Avenue in Spokane.";
+const docs = await inSection('areas');
+const crumbs = [{ name: 'Home', path: '/' }, { name: "Areas served", path }];
+const graph = [
+  pageNode({ path, title, description, type: 'CollectionPage' }),
+  crumbNode(crumbs),
+  { '@type': 'ItemList', itemListElement: docs.map((d, i) => ({ '@type': 'ListItem', position: i + 1, name: d.data.nav, url: abs(href(d.id)) })) },
+];
+---
+<Base {title} {description} {graph}>
+  <Head h1="Where Mike is licensed" {crumbs}><p class="lede">Mike Pankey is licensed in Washington, Idaho, Oregon and Montana. His office is in Spokane, and he works with clients elsewhere by phone, video and secure upload. Each page covers what is different about borrowing there.</p></Head>
+  <section class="band"><div class="wrap">
+    <ul class="dir">{docs.map((d) => <li><a href={href(d.id)}><strong>{d.data.nav}</strong>{d.data.description}</a></li>)}</ul>
+  </div></section>
+  <Reach />
+</Base>

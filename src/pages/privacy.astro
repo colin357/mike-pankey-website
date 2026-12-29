@@ -1,0 +1,26 @@
+---
+import Base from '../layouts/Base.astro';
+import Head from '../components/Head.astro';
+import { mike } from '../lib/site';
+import { pageNode, crumbNode } from '../lib/schema';
+const path = '/privacy/';
+const title = 'Privacy | Mike Pankey, Fairway Spokane';
+const description = 'What this website collects, why, and who sees it. It uses no advertising trackers, and form details are used only to answer your request.';
+const crumbs = [{ name: 'Home', path: '/' }, { name: 'Privacy', path }];
+const graph = [pageNode({ path, title, description }), crumbNode(crumbs)];
+---
+<Base {title} {description} {graph}>
+  <Head h1="Privacy" {crumbs} />
+  <div class="band"><div class="wrap" style="max-width:46rem;margin-inline:auto">
+    <h2>What this site collects</h2>
+    <p>Only what you type into the contact form: your name, contact details, topic, state and message. The calculators run in your browser and send nothing anywhere.</p>
+    <h2>How it is used</h2>
+    <p>To answer your request. Your details are not sold.</p>
+    <h2>Cookies and tracking</h2>
+    <p>This site sets no advertising or analytics cookies. The hosting provider may keep standard server logs, such as IP addresses, for security.</p>
+    <h2>If you apply for a loan</h2>
+    <p>Applications are completed on Fairway’s own system and are covered by the <a href="https://www.fairway.com/legal/privacy-policy">Fairway privacy policy</a>.</p>
+    <h2>Questions or removal</h2>
+    <p>Email <a href={`mailto:${mike.email}`}>{mike.email}</a> to ask what is on file from this website or to have it removed. Some loan records must be kept by law.</p>
+  </div></div>
+</Base>

@@ -1,0 +1,55 @@
+---
+import { Image } from 'astro:assets';
+import Base from '../layouts/Base.astro';
+import Head from '../components/Head.astro';
+import Reach from '../components/Reach.astro';
+import headshot from '../assets/mike-pankey.jpg';
+import { mike, branch, licenses } from '../lib/site';
+import { pageNode, crumbNode } from '../lib/schema';
+const path = '/about/';
+const title = 'About Mike Pankey, NMLS 718905 | Fairway Spokane';
+const description = 'Mike Pankey is the producing branch manager of Fairway in Spokane, WA, and a retirement mortgage specialist licensed in Washington, Idaho, Oregon and Montana.';
+const crumbs = [{ name: 'Home', path: '/' }, { name: 'About Mike', path }];
+const graph = [pageNode({ path, title, description, type: 'ProfilePage' }), crumbNode(crumbs)];
+---
+<Base {title} {description} {graph} type="profile">
+  <Head h1="About Mike Pankey" {crumbs}>
+    <p class="lede">Mike Pankey is a retirement mortgage specialist and the producing branch manager of Fairway’s Spokane office. He leads with reverse mortgages, and he also arranges purchase loans and refinances in Washington, Idaho, Oregon and Montana.</p>
+  </Head>
+  <section class="band"><div class="wrap two">
+    <Image src={headshot} alt="Mike Pankey outdoors in a dark blazer and striped shirt" widths={[400, 800]} sizes="(max-width: 860px) 90vw, 440px" loading="eager" />
+    <div>
+      <h2>Why he focuses on retirement</h2>
+      <p>Retirement lasts longer than it used to. It is also less predictable and more expensive. For many homeowners in the Inland Northwest, most of what they have saved is in the house, while the bills come out of a fixed income.</p>
+      <p>Mike’s specialty is helping people work out whether the home can carry some of that load. Sometimes a reverse mortgage is the answer. Sometimes it is a refinance, a smaller home, a property tax exemption, or no loan at all.</p>
+      <h2>How he works</h2>
+      <ul>
+        <li><strong>Both sides, every time.</strong> You see what a loan gives you and what it costs you, including what it leaves for your family.</li>
+        <li><strong>Family welcome.</strong> Bring your children, your adviser or your attorney to any conversation.</li>
+        <li><strong>All ages.</strong> The same office helps first-time buyers, veterans, business owners and people moving here for work.</li>
+      </ul>
+      <h2>Licenses</h2>
+      <table><tbody>{licenses.map((l) => <tr><th scope="row">{l.state}</th><td>{l.detail}</td></tr>)}</tbody></table>
+      <p style="margin-top:1em"><a href={mike.nmlsUrl}>Check Mike’s license on NMLS Consumer Access</a></p>
+    </div>
+  </div></section>
+  <section class="band soft"><div class="wrap">
+    <h2>The Spokane branch</h2>
+    <p class="lede">Clients rate the branch {branch.reviews.rating} out of 5 across {branch.reviews.count} reviews on <a href={branch.reviews.url}>Experience.com</a>. That figure covers the whole team and was read on {branch.reviews.asOf}.</p>
+    <ul class="dir">
+      {branch.team.map((t) => <li><div class="tm"><strong>{t.name}</strong>{t.role}<br />NMLS #{t.nmls}{t.slug && <><br /><a href={`https://www.fairway.com/lo/${t.slug}`}>Fairway profile</a></>}</div></li>)}
+    </ul>
+  </div></section>
+  <Reach />
+</Base>
+<style>
+  .two { display: grid; grid-template-columns: minmax(0, 440px) minmax(0, 1fr); gap: 72px; align-items: start; }
+  .two img { border-radius: 6px; }
+  .two h2:not(:first-child) { margin-top: 1.4em; }
+  li { margin-bottom: .6em; }
+  .soft { background: var(--gold-soft); }
+  .soft .lede { margin-bottom: 40px; }
+  .dir .tm { padding: 18px 0 20px; }
+  .dir .tm a { display: inline; padding: 0; text-decoration: underline; color: var(--river); }
+  @media (max-width: 860px) { .two { grid-template-columns: minmax(0, 1fr); gap: 36px; } }
+</style>

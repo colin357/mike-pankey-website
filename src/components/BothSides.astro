@@ -1,0 +1,115 @@
+---
+import { project, usd } from '../lib/finance';
+const d = { home: 600000, bal: 200000, grow: 3, rate: 7 };
+const rows = project(d.home, d.bal, d.grow, d.rate);
+const end = rows[20];
+---
+<figure class="bs" data-both-sides>
+  <form class="controls" aria-label="Adjust the illustration">
+    <p><label for="bs-home">Home value today <output data-o="home">{usd(d.home)}</output></label>
+      <input id="bs-home" name="home" type="range" min="200000" max="1500000" step="10000" value={d.home} /></p>
+    <p><label for="bs-bal">Reverse mortgage balance at the start <output data-o="bal">{usd(d.bal)}</output></label>
+      <input id="bs-bal" name="bal" type="range" min="50000" max="600000" step="5000" value={d.bal} /></p>
+    <p><label for="bs-grow">Home value growth per year <output data-o="grow">{d.grow}%</output></label>
+      <input id="bs-grow" name="grow" type="range" min="-2" max="7" step="0.5" value={d.grow} /></p>
+    <p><label for="bs-rate">Loan growth per year (interest plus insurance) <output data-o="rate">{d.rate}%</output></label>
+      <input id="bs-rate" name="rate" type="range" min="4" max="11" step="0.25" value={d.rate} /></p>
+  </form>
+  <div class="plot">
+    <p class="say" aria-live="polite" data-say>After 20 years in this example, the home is worth {usd(end.value)}. The loan has grown to {usd(end.loan)}, and {usd(end.equity)} is still yours or your family’s.</p>
+    <ul class="key"><li><i style="background:#e09a00"></i>Equity you keep</li><li><i style="background:#0078a8"></i>Loan balance</li></ul>
+    <div class="svgbox"><svg role="img" aria-label="Chart of home value over 20 years, split into loan balance and remaining equity. The table below has the same numbers." height="340"></svg><div class="tip" hidden></div></div>
+  </div>
+  <figcaption class="small">
+    Hypothetical illustration only. These are not current rates, a quote, or an estimate of what you could borrow. It assumes one draw at the start and no payments. Property taxes, insurance and upkeep are not shown and remain your responsibility.
+  </figcaption>
+  <details class="nums">
+    <summary>See the numbers in a table</summary>
+    <div class="scroll"><table>
+      <thead><tr><th scope="col">Year</th><th scope="col">Home value</th><th scope="col">Loan balance</th><th scope="col">Equity left</th></tr></thead>
+      <tbody>{rows.filter((r) => r.year % 5 === 0).map((r) => <tr><th scope="row">{r.year}</th><td>{usd(r.value)}</td><td>{usd(r.loan)}</td><td>{usd(r.equity)}</td></tr>)}</tbody>
+    </table></div>
+  </details>
+</figure>
+<style>
+  .bs { margin: 0; display: grid; grid-template-columns: minmax(0, 340px) minmax(0, 1fr); gap: 20px 56px; }
+  .controls p { margin: 0 0 14px; }
+  label { font-weight: 400; line-height: 1.35; }
+  output { display: block; font: 700 1.5rem/1.3 var(--display); }
+  .say { font: 600 clamp(1.25rem, 2vw, 1.6rem)/1.3 var(--display); min-height: 4em; margin-bottom: 14px; }
+  .key { list-style: none; display: flex; flex-wrap: wrap; gap: 6px 24px; padding: 0; margin: 0 0 6px; }
+  .key i { display: inline-block; width: 16px; height: 16px; border-radius: 3px; margin-right: 8px; vertical-align: -2px; }
+  .svgbox { position: relative; }
+  svg { width: 100%; display: block; touch-action: pan-y; }
+  .tip { position: absolute; top: 8px; pointer-events: none; background: #fff; border: 1px solid var(--ink); border-radius: 6px; padding: 8px 12px; font-size: 1rem; line-height: 1.4; white-space: pre; }
+  figcaption, .nums { grid-column: 1 / -1; max-width: 62em; }
+  summary { cursor: pointer; font-weight: 650; padding: 10px 0; }
+  @media (max-width: 860px) { .bs { grid-template-columns: minmax(0, 1fr); } .plot { order: -1; } }
+</style>
+<script>
+  import { project, usd, type Row } from '../lib/finance';
+  document.querySelectorAll<HTMLElement>('[data-both-sides]').forEach((root) => {
+    const form = root.querySelector('form')!;
+    const svg = root.querySelector('svg')!;
+    const tip = root.querySelector<HTMLElement>('.tip')!;
+    const say = root.querySelector<HTMLElement>('[data-say]')!;
+    const tbody = root.querySelector('tbody')!;
+    let rows: Row[] = [];
+    let geo = { x: (_: number) => 0, w: 0 };
+    const num = (n: string) => Number((form.elements.namedItem(n) as HTMLInputElement).value);
+    const short = (n: number) => (n >= 1e6 ? '$' + n / 1e6 + 'M' : n ? '$' + n / 1000 + 'k' : '$0');
+
+    function draw() {
+      const W = svg.clientWidth, H = 340, L = 66, R = 10, T = 12, B = 34;
+      if (!W) return;
+      const top = Math.max(...rows.map((r) => r.value));
+      const step = [1e5, 2e5, 25e4, 5e5, 1e6, 2e6].find((s) => top / s <= 5) ?? 2e6;
+      const max = Math.ceil(top / step) * step;
+      const x = (yr: number) => L + (yr / 20) * (W - L - R);
+      const y = (v: number) => T + (1 - v / max) * (H - T - B);
+      geo = { x, w: W };
+      const line = (k: 'value' | 'loan') => rows.map((r) => `${x(r.year).toFixed(1)},${y(r[k]).toFixed(1)}`);
+      const base = `${x(20)},${y(0)} ${x(0)},${y(0)}`;
+      let s = `<polygon points="${line('value').join(' ')} ${line('loan').reverse().join(' ')}" fill="#e09a00"/>`;
+      s += `<polygon points="${line('loan').join(' ')} ${base}" fill="#0078a8"/>`;
+      s += `<polyline points="${line('loan').join(' ')}" fill="none" stroke="#fff" stroke-width="2"/>`;
+      for (let v = 0; v <= max; v += step) s += `<line x1="${L}" x2="${W - R}" y1="${y(v)}" y2="${y(v)}" stroke="#10302f" stroke-opacity="${v ? 0.14 : 0.8}"/><text x="${L - 8}" y="${y(v) + 5}" text-anchor="end" font-size="15" fill="#45605f">${short(v)}</text>`;
+      for (const yr of [0, 5, 10, 15, 20]) s += `<text x="${x(yr)}" y="${H - 8}" text-anchor="${yr === 0 ? 'start' : yr === 20 ? 'end' : 'middle'}" font-size="15" fill="#45605f">${yr === 0 ? 'Today' : W < 420 ? yr : 'Year ' + yr}</text>`;
+      s += `<line data-cur y1="${T}" y2="${y(0)}" stroke="#10302f" stroke-width="2" visibility="hidden"/>`;
+      svg.innerHTML = s;
+    }
+    function update() {
+      const v = { home: num('home'), bal: num('bal'), grow: num('grow'), rate: num('rate') };
+      if (v.bal > v.home * 0.6) { v.bal = Math.floor((v.home * 0.6) / 5000) * 5000; (form.elements.namedItem('bal') as HTMLInputElement).value = String(v.bal); }
+      const out = (k: string, t: string) => (root.querySelector(`[data-o="${k}"]`)!.textContent = t);
+      out('home', usd(v.home)); out('bal', usd(v.bal)); out('grow', v.grow + '%'); out('rate', v.rate + '%');
+      rows = project(v.home, v.bal, v.grow, v.rate);
+      const e = rows[20];
+      const gone = rows.find((r) => r.equity < 1);
+      say.textContent = gone
+        ? `In this example the loan catches up with the home’s value around year ${gone.year}. No equity is left after that, though with an FHA-insured HECM the debt can’t exceed what the home sells for.`
+        : `After 20 years in this example, the home is worth ${usd(e.value)}. The loan has grown to ${usd(e.loan)}, and ${usd(e.equity)} is still yours or your family’s.`;
+      tbody.replaceChildren(...rows.filter((r) => r.year % 5 === 0).map((r) => {
+        const tr = document.createElement('tr');
+        [String(r.year), usd(r.value), usd(r.loan), usd(r.equity)].forEach((t, i) => { const c = document.createElement(i ? 'td' : 'th'); c.textContent = t; tr.append(c); });
+        return tr;
+      }));
+      draw();
+    }
+    svg.addEventListener('pointermove', (ev) => {
+      const px = ev.clientX - svg.getBoundingClientRect().left;
+      const r = rows.reduce((a, b) => (Math.abs(geo.x(b.year) - px) < Math.abs(geo.x(a.year) - px) ? b : a));
+      const cur = svg.querySelector('[data-cur]')!;
+      cur.setAttribute('x1', String(geo.x(r.year))); cur.setAttribute('x2', String(geo.x(r.year))); cur.setAttribute('visibility', 'visible');
+      tip.textContent = `Year ${r.year}\nEquity ${usd(r.equity)}\nLoan ${usd(r.loan)}`;
+      tip.hidden = false;
+      const left = geo.x(r.year) + 12;
+      tip.style.left = (left + tip.offsetWidth > geo.w ? geo.x(r.year) - tip.offsetWidth - 12 : left) + 'px';
+    });
+    svg.addEventListener('pointerleave', () => { tip.hidden = true; svg.querySelector('[data-cur]')?.setAttribute('visibility', 'hidden'); });
+    form.addEventListener('input', update);
+    form.addEventListener('submit', (e) => e.preventDefault());
+    new ResizeObserver(draw).observe(svg);
+    update();
+  });
+</script>

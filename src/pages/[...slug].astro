@@ -1,0 +1,119 @@
+---
+import { Image, getImage } from 'astro:assets';
+import { render } from 'astro:content';
+import Base from '../layouts/Base.astro';
+import Head from '../components/Head.astro';
+import Faq from '../components/Faq.astro';
+import Reach from '../components/Reach.astro';
+import BothSides from '../components/BothSides.astro';
+import Payment from '../components/Payment.astro';
+import og from '../assets/spokane-skyline.jpg';
+import { allDocs, sections, href } from '../lib/docs';
+import { mike, abs } from '../lib/site';
+import { pageNode, crumbNode, faqNode, serviceNode, articleNode } from '../lib/schema';
+
+export async function getStaticPaths() {
+  const docs = await allDocs();
+  return docs.map((doc) => ({
+    params: { slug: doc.id },
+    props: {
+      doc,
+      related: doc.data.related.map((id) => {
+        const hit = docs.find((d) => d.id === id);
+        if (!hit) throw new Error(`${doc.id}: related page "${id}" does not exist`);
+        return hit;
+      }),
+    },
+  }));
+}
+const { doc, related } = Astro.props;
+const d = doc.data;
+const { Content, headings } = await render(doc);
+const path = href(doc.id);
+const section = doc.id.split('/')[0];
+const crumbs = [
+  { name: 'Home', path: '/' },
+  ...(doc.id === section ? [] : [{ name: sections[section], path: href(section) }]),
+  { name: d.nav, path },
+];
+const img = await getImage({ src: d.image ?? og, width: 1200, format: 'jpg' });
+const node = d.kind === 'article'
+  ? articleNode({ title: d.h1, description: d.description, path, updated: d.updated, image: abs(img.src) })
+  : serviceNode(d.nav, d.description, path);
+const graph = [
+  pageNode({ path, title: d.title, description: d.description, updated: d.updated, about: d.h1 }),
+  crumbNode(crumbs),
+  node,
+  ...(d.faqs.length ? [faqNode(d.faqs, path)] : []),
+];
+const date = new Date(d.updated + 'T12:00:00Z').toLocaleDateString('en-US', { dateStyle: 'long', timeZone: 'UTC' });
+const toc = headings.filter((h) => h.depth === 2);
+---
+<Base title={d.title} description={d.description} graph={graph} type="article">
+  <Head h1={d.h1} crumbs={crumbs}>
+    <p class="lede">{d.answer}</p>
+    <p class="by">Published by <a href="/about/">{mike.name}</a>, NMLS #{mike.nmls}. Updated <time datetime={d.updated}>{date}</time>.</p>
+  </Head>
+  {d.image && <Image class="wide" src={d.image} alt={d.alt ?? ''} widths={[480, 960, 1600]} sizes="100vw" loading="eager" />}
+  <div class="band">
+    <div class="wrap body">
+      {toc.length > 1 && (
+        <nav class="toc" aria-label="On this page">
+          <h2>On this page</h2>
+          <ul>
+            {toc.map((h) => <li><a href={`#${h.slug}`}>{h.text}</a></li>)}
+            {d.faqs.length > 0 && <li><a href="#questions">Common questions</a></li>}
+          </ul>
+        </nav>
+      )}
+      <article class="prose"><Content /></article>
+    </div>
+    {d.tool === 'both-sides' && (
+      <section class="wrap tool" id="both-sides">
+        <h2>See both sides over 20 years</h2>
+        <p class="lede">The loan grows. The home may grow too. What is left between them is your equity.</p>
+        <BothSides />
+      </section>
+    )}
+    {d.tool === 'payment' && <div class="wrap"><Payment /></div>}
+    <div class="wrap lower">
+      {d.faqs.length > 0 && <section id="questions"><h2>Common questions</h2><Faq faqs={d.faqs} /></section>}
+      {d.sources.length > 0 && (
+        <section class="src">
+          <h2>Sources</h2>
+          <ul>{d.sources.map((s) => <li><a href={s.url}>{s.label}</a></li>)}</ul>
+          {d.reverse && <p class="small">These materials are not from HUD or FHA and were not approved by HUD or a government agency. This is general information, not legal, tax or financial advice. <a href="/disclosures/#reverse">Full disclosure</a></p>}
+        </section>
+      )}
+    </div>
+    <section class="wrap"><h2>Read next</h2>
+      <ul class="dir">{related.map((r) => <li><a href={href(r.id)}><strong>{r.data.nav}</strong>{r.data.description}</a></li>)}</ul>
+    </section>
+  </div>
+  <Reach />
+</Base>
+<style>
+  .by { margin: 18px 0 0; font-size: 1rem; }
+  .wide { width: 100%; height: clamp(240px, 38vw, 520px); object-fit: cover; object-position: 50% 35%; }
+  .body { display: grid; grid-template-columns: 260px minmax(0, 1fr); gap: 72px; }
+  .body > .prose:only-child { grid-column: 1 / -1; }
+  .toc h2 { font-size: 1.15rem; margin-bottom: 10px; }
+  .toc ul { list-style: none; padding: 0; margin: 0; }
+  .toc a { display: block; padding: 7px 0; line-height: 1.35; font-size: 1.05rem; }
+  .prose { max-width: 48rem; }
+  .prose :global(h2) { margin-top: 1.6em; }
+  .prose > :global(h2:first-child), .prose > :global(table:first-child) { margin-top: 0; }
+  .prose :global(li) { margin-bottom: .5em; }
+  .prose :global(table) { margin: 0 0 1.6em; }
+  .tool { margin-top: clamp(48px, 7vw, 96px); }
+  .tool .lede { margin-bottom: 36px; }
+  .lower { margin-block: clamp(48px, 6vw, 88px); }
+  .src { margin-top: 56px; }
+  .src h2 { font-size: 1.4rem; }
+  @media (max-width: 900px) { .body { grid-template-columns: minmax(0, 1fr); gap: 36px; } }
+  @media (max-width: 600px) { .prose :global(table) { font-size: 1rem; display: block; overflow-x: auto; } .prose :global(td), .prose :global(th) { min-width: 104px; } }
+</style>
+<script>
+  // Wide tables scroll sideways on phones; make those reachable by keyboard.
+  document.querySelectorAll<HTMLElement>('.prose table').forEach((t) => { if (t.scrollWidth > t.clientWidth) t.tabIndex = 0; });
+</script>

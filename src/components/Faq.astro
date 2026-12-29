@@ -1,0 +1,12 @@
+---
+import type { Faq } from '../lib/schema';
+const { faqs, openFirst = true } = Astro.props as { faqs: Faq[]; openFirst?: boolean };
+---
+<div class="faq">
+  {faqs.map((f, i) => (
+    <details open={openFirst && i === 0}>
+      <summary><h3>{f.q}</h3></summary>
+      <p>{f.a}</p>
+    </details>
+  ))}
+</div>

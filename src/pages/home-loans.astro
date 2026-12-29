@@ -1,0 +1,25 @@
+---
+import Base from '../layouts/Base.astro';
+import Head from '../components/Head.astro';
+import Reach from '../components/Reach.astro';
+import { inSection, href } from '../lib/docs';
+import { pageNode, crumbNode } from '../lib/schema';
+import { abs } from '../lib/site';
+const path = '/home-loans/';
+const title = "Home Loans in Spokane, WA, ID, OR and MT | Mike Pankey";
+const description = "Compare first-time buyer, VA, FHA, jumbo, investment, construction and refinance loans with Mike Pankey, licensed in Washington, Idaho, Oregon and Montana.";
+const docs = await inSection('home-loans');
+const crumbs = [{ name: 'Home', path: '/' }, { name: "Home loans", path }];
+const graph = [
+  pageNode({ path, title, description, type: 'CollectionPage' }),
+  crumbNode(crumbs),
+  { '@type': 'ItemList', itemListElement: docs.map((d, i) => ({ '@type': 'ListItem', position: i + 1, name: d.data.nav, url: abs(href(d.id)) })) },
+];
+---
+<Base {title} {description} {graph}>
+  <Head h1="Home loans, chosen by situation" {crumbs}><p class="lede">The right loan depends on your credit, your cash, how long you will stay and what the home is for. Start with the page that sounds like you. Mike Pankey arranges these loans in Washington, Idaho, Oregon and Montana.</p></Head>
+  <section class="band"><div class="wrap">
+    <ul class="dir">{docs.map((d) => <li><a href={href(d.id)}><strong>{d.data.nav}</strong>{d.data.description}</a></li>)}</ul>
+  </div></section>
+  <Reach />
+</Base>

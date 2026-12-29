@@ -1,0 +1,18 @@
+---
+import type { Crumb } from '../lib/schema';
+const { h1, crumbs } = Astro.props as { h1: string; crumbs: Crumb[] };
+---
+<div class="gold head">
+  <div class="wrap">
+    <nav class="crumbs" aria-label="Breadcrumb">
+      <ol>{crumbs.map((c, i) => <li>{i < crumbs.length - 1 ? <a href={c.path}>{c.name}</a> : <span aria-current="page">{c.name}</span>}</li>)}</ol>
+    </nav>
+    <h1>{h1}</h1>
+    <slot />
+  </div>
+</div>
+<style>
+  .head { padding: 32px max(5vw, 20px) clamp(36px, 5vw, 64px); }
+  h1 { max-width: 17em; margin-bottom: 0; }
+  .head :global(.lede) { margin: 24px 0 0; max-width: 46em; }
+</style>

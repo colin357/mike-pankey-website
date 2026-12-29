@@ -1,0 +1,43 @@
+---
+import Base from '../layouts/Base.astro';
+import Head from '../components/Head.astro';
+import Faq from '../components/Faq.astro';
+import Reach from '../components/Reach.astro';
+import { inSection, href, sections } from '../lib/docs';
+import { pageNode, crumbNode } from '../lib/schema';
+const path = '/questions/';
+const title = 'Mortgage and Reverse Mortgage Questions Answered';
+const description = 'Short answers to common questions about reverse mortgages, home loans, property tax relief and borrowing in Washington, Idaho, Oregon and Montana.';
+const crumbs = [{ name: 'Home', path: '/' }, { name: 'Questions', path }];
+const groups = await Promise.all(Object.entries(sections).map(async ([id, name]) => ({ id, name, docs: (await inSection(id)).filter((d) => d.data.faqs.length) })));
+// Each answer's FAQPage markup lives on its own topic page, so it is not repeated here.
+const graph = [pageNode({ path, title, description }), crumbNode(crumbs)];
+---
+<Base {title} {description} {graph}>
+  <Head h1="Questions people ask before they borrow" {crumbs}>
+    <p class="lede">Every short answer on this site in one place. Each group links to the page with the full explanation and sources.</p>
+    <p class="jump">{groups.map((g) => <a href={`#${g.id}`}>{g.name}</a>)}</p>
+  </Head>
+  <div class="band"><div class="wrap">
+    {groups.map((g) => (
+      <section id={g.id}>
+        <h2>{g.name}</h2>
+        {g.docs.map((d) => (
+          <div class="grp">
+            <p class="t"><a href={href(d.id)}>{d.data.nav}</a></p>
+            <Faq faqs={d.data.faqs} openFirst={false} />
+          </div>
+        ))}
+      </section>
+    ))}
+  </div></div>
+  <Reach heading="Didn’t find yours?" text="Ask Mike directly. If the answer is that you don’t need a loan, he can tell you that too." />
+</Base>
+<style>
+  .jump { display: flex; flex-wrap: wrap; gap: 6px 26px; margin: 22px 0 0; }
+  .jump a { padding: 8px 0; }
+  section { margin-bottom: 72px; }
+  .grp { display: grid; grid-template-columns: 260px minmax(0, 1fr); gap: 12px 56px; margin-bottom: 40px; }
+  .t { font: 700 1.25rem/1.25 var(--display); padding-top: 20px; margin: 0; }
+  @media (max-width: 860px) { .grp { grid-template-columns: minmax(0, 1fr); } }
+</style>

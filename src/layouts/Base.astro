@@ -1,0 +1,106 @@
+---
+import { getImage } from 'astro:assets';
+import '../styles/global.css';
+import headshot from '../assets/mike-pankey.jpg';
+import { mike, branch, nav, abs, IS_LIVE } from '../lib/site';
+import { baseGraph } from '../lib/schema';
+
+interface Props { title: string; description: string; graph?: object[]; type?: string; noindex?: boolean }
+const { title, description, graph = [], type = 'website', noindex = false } = Astro.props;
+const path = Astro.url.pathname;
+const canonical = abs(path);
+const photo = await getImage({ src: headshot, width: 800, format: 'jpg' });
+const ld = { '@context': 'https://schema.org', '@graph': [...baseGraph(abs(photo.src)), ...graph] };
+const current = (href: string) => (path.startsWith(href) ? 'page' : undefined);
+const year = new Date().getFullYear();
+---
+<!doctype html>
+<html lang="en-US">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{title}</title>
+    <meta name="description" content={description} />
+    <link rel="canonical" href={canonical} />
+    <meta name="robots" content={noindex || !IS_LIVE ? 'noindex, nofollow' : 'index, follow, max-image-preview:large, max-snippet:-1'} />
+    <meta property="og:type" content={type} />
+    <meta property="og:site_name" content="Mike Pankey, Fairway Spokane" />
+    <meta property="og:title" content={title} />
+    <meta property="og:description" content={description} />
+    <meta property="og:url" content={canonical} />
+    <meta property="og:image" content={abs('/og.jpg')} />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta property="og:image:alt" content="Mike Pankey, retirement mortgage specialist in Spokane, Washington" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="theme-color" content="#f7c02c" />
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <script is:inline type="application/ld+json" set:html={JSON.stringify(ld).replace(/</g, '\\u003c')} />
+  </head>
+  <body>
+    <a class="skip" href="#main">Skip to content</a>
+    <header class="top">
+      <a class="brand" href="/">Mike Pankey<span>Fairway Spokane, NMLS #{mike.nmls}</span></a>
+      <nav aria-label="Main">
+        {nav.map((n) => <a href={n.href} aria-current={current(n.href)}>{n.label}</a>)}
+        <a class="call" href={`tel:${mike.tel}`}>{mike.phone}</a>
+      </nav>
+      <details class="menu">
+        <summary>Menu</summary>
+        <nav aria-label="Main, mobile">
+          {nav.map((n) => <a href={n.href} aria-current={current(n.href)}>{n.label}</a>)}
+          <a href="/contact/">Contact</a>
+          <a class="call" href={`tel:${mike.tel}`}>Call {mike.phone}</a>
+        </nav>
+      </details>
+    </header>
+    <main id="main"><slot /></main>
+    <footer class="band dark">
+      <div class="wrap">
+        <div class="cols">
+          <address style="font-style:normal">
+            <h2>Mike Pankey</h2>
+            <p>{mike.title}, NMLS #{mike.nmls}<br />{branch.street}<br />{branch.city}, {branch.region} {branch.zip}</p>
+            <p><a href={`tel:${mike.tel}`}>{mike.phone}</a><br /><a href={`mailto:${mike.email}`}>{mike.email}</a></p>
+          </address>
+          <div>
+            <h2>Reverse mortgages</h2>
+            <ul>
+              <li><a href="/reverse-mortgages/">How they work</a></li>
+              <li><a href="/reverse-mortgages/costs/">Costs</a></li>
+              <li><a href="/reverse-mortgages/purchase/">Buying with one</a></li>
+              <li><a href="/reverse-mortgages/heirs/">What heirs do</a></li>
+              <li><a href="/reverse-mortgages/spouses/">Younger spouses</a></li>
+              <li><a href="/reverse-mortgages/vs-heloc/">Compared with a HELOC</a></li>
+            </ul>
+          </div>
+          <div>
+            <h2>Home loans</h2>
+            <ul>
+              <li><a href="/home-loans/first-time-buyers/">First-time buyers</a></li>
+              <li><a href="/home-loans/va-loans/">VA loans</a></li>
+              <li><a href="/home-loans/fha-loans/">FHA loans</a></li>
+              <li><a href="/home-loans/refinancing/">Refinancing</a></li>
+              <li><a href="/home-loans/">All home loans</a></li>
+            </ul>
+          </div>
+          <div>
+            <h2>More</h2>
+            <ul>
+              <li><a href="/guides/">Guides</a></li>
+              <li><a href="/areas/">Areas served</a></li>
+              <li><a href="/contact/">Contact</a></li>
+              <li><a href="/disclosures/">Licenses and disclosures</a></li>
+              <li><a href="/privacy/">Privacy</a></li>
+            </ul>
+          </div>
+        </div>
+        <div class="legal">
+          <p>Equal Housing Opportunity. {branch.company}, <a href="https://nmlsconsumeraccess.org/EntityDetails.aspx/company/2289">NMLS #{branch.companyNmls}</a>. 4750 S. Biltmore Lane, Madison, WI 53718, 866-912-4800. Mike Pankey, <a href={mike.nmlsUrl}>NMLS #{mike.nmls}</a>, licensed in Washington, Idaho, Oregon and Montana. This is not an offer to enter into an agreement. Not all customers will qualify. Information, rates and programs are subject to change without notice. All products are subject to credit and property approval. Other restrictions and limitations may apply.</p>
+          <p>Fairway is not affiliated with any government agencies. Reverse mortgage materials on this site are not from HUD or FHA and were not approved by HUD or a government agency. <a href="/disclosures/#reverse">Read the full reverse mortgage disclosure</a>.</p>
+          <p>&copy; {year} Mike Pankey. All rights reserved.</p>
+        </div>
+      </div>
+    </footer>
+  </body>
+</html>

@@ -1,0 +1,55 @@
+---
+import { monthlyPI, usd } from '../lib/finance';
+const loan = 600000 * 0.9;
+const pi = monthlyPI(loan, 6.5, 30);
+---
+<section class="pay" data-pay aria-labelledby="pay-h">
+  <div>
+    <h2 id="pay-h">Estimate a monthly payment</h2>
+    <form>
+      <p><label for="p-price">Home price ($)</label><input id="p-price" name="price" inputmode="numeric" value="600,000" /></p>
+      <p><label for="p-down">Down payment (%)</label><input id="p-down" name="down" type="number" min="0" max="95" step="0.5" value="10" /></p>
+      <p><label for="p-rate">Interest rate (%)</label><input id="p-rate" name="rate" type="number" min="0" max="20" step="0.125" value="6.5" /></p>
+      <p><label for="p-years">Loan length</label><select id="p-years" name="years"><option value="30">30 years</option><option value="20">20 years</option><option value="15">15 years</option></select></p>
+      <p><label for="p-tax">Property tax per year ($)</label><input id="p-tax" name="tax" inputmode="numeric" value="5,400" /></p>
+      <p><label for="p-ins">Home insurance per year ($)</label><input id="p-ins" name="ins" inputmode="numeric" value="1,800" /></p>
+    </form>
+  </div>
+  <div class="result" aria-live="polite">
+    <p>Estimated monthly payment</p>
+    <p class="big" data-total>{usd(pi + 7200 / 12)}</p>
+    <dl>
+      <dt>Loan amount</dt><dd data-loan>{usd(loan)}</dd>
+      <dt>Principal and interest</dt><dd data-pi>{usd(pi)}</dd>
+      <dt>Taxes and insurance</dt><dd data-ti>{usd(600)}</dd>
+    </dl>
+    <p class="small">Every starting figure is an example you can change, not a current rate or an offer. Mortgage insurance and HOA dues are not included.</p>
+  </div>
+</section>
+<style>
+  .pay { display: grid; grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr); gap: 32px 56px; margin-block: 56px; }
+  form { display: grid; grid-template-columns: 1fr 1fr; gap: 16px 20px; }
+  form p { margin: 0; }
+  .result { background: var(--gold-soft); padding: 28px; border-radius: 6px; align-self: start; }
+  .result p { margin-bottom: 4px; }
+  .big { font: 700 3.2rem/1.1 var(--display); }
+  dl { display: grid; grid-template-columns: 1fr auto; gap: 6px 16px; margin: 18px 0; }
+  dd { margin: 0; font-weight: 650; text-align: right; }
+  @media (max-width: 860px) { .pay { grid-template-columns: minmax(0, 1fr); } }
+  @media (max-width: 480px) { form { grid-template-columns: 1fr; } }
+</style>
+<script>
+  import { monthlyPI, usd } from '../lib/finance';
+  document.querySelectorAll<HTMLElement>('[data-pay]').forEach((root) => {
+    const form = root.querySelector('form')!;
+    const n = (k: string) => Math.max(0, Number((form.elements.namedItem(k) as HTMLInputElement).value.replace(/[^0-9.]/g, '')) || 0);
+    const put = (k: string, v: number) => (root.querySelector(`[data-${k}]`)!.textContent = usd(v));
+    form.addEventListener('submit', (e) => e.preventDefault());
+    form.addEventListener('input', () => {
+      const loan = n('price') * (1 - Math.min(n('down'), 100) / 100);
+      const pi = monthlyPI(loan, n('rate'), n('years'));
+      const ti = (n('tax') + n('ins')) / 12;
+      put('loan', loan); put('pi', pi); put('ti', ti); put('total', pi + ti);
+    });
+  });
+</script>
