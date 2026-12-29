@@ -33,7 +33,7 @@ const year = new Date().getFullYear();
     <meta property="og:image:height" content="630" />
     <meta property="og:image:alt" content="Mike Pankey, retirement mortgage specialist in Spokane, Washington" />
     <meta name="twitter:card" content="summary_large_image" />
-    <meta name="theme-color" content="#f7c02c" />
+    <meta name="theme-color" content="#0e0e0d" />
     <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
     <script is:inline type="application/ld+json" set:html={JSON.stringify(ld).replace(/</g, '\\u003c')} />
   </head>
@@ -60,7 +60,7 @@ const year = new Date().getFullYear();
         <div class="cols">
           <address style="font-style:normal">
             <h2>Mike Pankey</h2>
-            <p>{mike.title}, NMLS #{mike.nmls}<br />{branch.street}<br />{branch.city}, {branch.region} {branch.zip}</p>
+            <p>{mike.title}<br />NMLS #{mike.nmls}<br />{branch.street}<br />{branch.city}, {branch.region} {branch.zip}</p>
             <p><a href={`tel:${mike.tel}`}>{mike.phone}</a><br /><a href={`mailto:${mike.email}`}>{mike.email}</a></p>
           </address>
           <div>

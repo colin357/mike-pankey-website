@@ -2,7 +2,7 @@
 import type { Crumb } from '../lib/schema';
 const { h1, crumbs } = Astro.props as { h1: string; crumbs: Crumb[] };
 ---
-<div class="gold head">
+<div class="mist head">
   <div class="wrap">
     <nav class="crumbs" aria-label="Breadcrumb">
       <ol>{crumbs.map((c, i) => <li>{i < crumbs.length - 1 ? <a href={c.path}>{c.name}</a> : <span aria-current="page">{c.name}</span>}</li>)}</ol>

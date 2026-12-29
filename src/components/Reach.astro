@@ -4,7 +4,7 @@ import headshot from '../assets/mike-pankey.jpg';
 import { mike } from '../lib/site';
 const { heading = 'Talk it through with Mike', text = 'Tell him what you are weighing up. A first conversation needs no documents and no commitment.' } = Astro.props;
 ---
-<section class="band dark">
+<section class="band dark coal">
   <div class="wrap reach">
     <Image src={headshot} alt="Mike Pankey" width={360} height={360} fit="cover" position="top" />
     <div>
@@ -19,6 +19,6 @@ const { heading = 'Talk it through with Mike', text = 'Tell him what you are wei
 </section>
 <style>
   .reach { display: grid; grid-template-columns: 240px minmax(0, 1fr); gap: 48px; align-items: center; }
-  img { width: 240px; aspect-ratio: 1; object-fit: cover; object-position: 50% 18%; border-radius: 6px; }
+  img { width: 240px; aspect-ratio: 1; object-fit: cover; object-position: 50% 18%; }
   @media (max-width: 700px) { .reach { grid-template-columns: minmax(0, 1fr); gap: 24px; } img { width: 150px; } }
 </style>

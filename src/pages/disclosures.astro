@@ -13,7 +13,6 @@ const by = 'https://creativecommons.org/licenses/';
 const credits = [
   ['Downtown Spokane from Palisades Park', 'Mark Wagner', 'SpokaneFromPalisades_20070614.jpg', 'CC BY 2.5', 'by/2.5/'],
   ['Spokane Falls near the Monroe Street Bridge', 'Robert Ashworth', 'Spokane_Falls_near_Monroe_Street_Bridge_(37058895845).jpg', 'CC BY 2.0', 'by/2.0/'],
-  ['Western larch during autumn', 'ECTran71', 'Western_larch_during_autumn.jpg', 'CC BY-SA 4.0', 'by-sa/4.0/'],
   ["Aerial view of Coeur d'Alene, Idaho", 'Jsayre64', "Aerial_view_of_Coeur_d'Alene,_Idaho.jpg", 'CC BY-SA 4.0', 'by-sa/4.0/'],
   ['Mt. Hood', 'Zach Dischner', 'Mt._Hood_(8081466807).jpg', 'CC BY 2.0', 'by/2.0/'],
   ['Missoula from Mount Sentinel', 'Djembayz', 'View_of_Missoula,_Montana_and_UM_campus_from_Mount_Sentinel.jpg', 'CC BY-SA 3.0', 'by-sa/3.0/'],
@@ -38,7 +37,7 @@ const credits = [
     <p>You can <a href="https://www.consumerfinance.gov/find-a-housing-counselor/">find a HUD-approved housing counselor</a> through the CFPB.</p>
 
     <h2>Photo credits</h2>
-    <ul>{credits.map(([t, a, f, l, u]) => <li><a href={c + encodeURIComponent(f)}>{t}</a> by {a}, <a href={by + u}>{l}</a>, resized and cropped</li>)}
+    <ul>{credits.map(([t, a, f, l, u]) => <li><a href={c + encodeURIComponent(f)}>{t}</a> by {a}, <a href={by + u}>{l}</a>, resized, cropped and shown in black and white</li>)}
       <li>Photos of couples from <a href="https://www.pexels.com/">Pexels</a>. The people shown are models, not clients.</li></ul>
   </div></div>
 </Base>

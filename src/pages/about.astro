@@ -33,7 +33,7 @@ const graph = [pageNode({ path, title, description, type: 'ProfilePage' }), crum
       <p style="margin-top:1em"><a href={mike.nmlsUrl}>Check Mike’s license on NMLS Consumer Access</a></p>
     </div>
   </div></section>
-  <section class="band soft"><div class="wrap">
+  <section class="band mist"><div class="wrap">
     <h2>The Spokane branch</h2>
     <p class="lede">Clients rate the branch {branch.reviews.rating} out of 5 across {branch.reviews.count} reviews on <a href={branch.reviews.url}>Experience.com</a>. That figure covers the whole team and was read on {branch.reviews.asOf}.</p>
     <ul class="dir">
@@ -44,12 +44,10 @@ const graph = [pageNode({ path, title, description, type: 'ProfilePage' }), crum
 </Base>
 <style>
   .two { display: grid; grid-template-columns: minmax(0, 440px) minmax(0, 1fr); gap: 72px; align-items: start; }
-  .two img { border-radius: 6px; }
   .two h2:not(:first-child) { margin-top: 1.4em; }
   li { margin-bottom: .6em; }
-  .soft { background: var(--gold-soft); }
-  .soft .lede { margin-bottom: 40px; }
+  .mist .lede { margin-bottom: 40px; }
   .dir .tm { padding: 18px 0 20px; }
-  .dir .tm a { display: inline; padding: 0; text-decoration: underline; color: var(--river); }
+  .dir .tm a { display: inline; padding: 0; text-decoration: underline; }
   @media (max-width: 860px) { .two { grid-template-columns: minmax(0, 1fr); gap: 36px; } }
 </style>
