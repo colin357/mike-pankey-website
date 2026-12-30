@@ -11,9 +11,9 @@ npm run check    # links, metadata, headings, alt text, JSON-LD on dist/
 
 ## Going live
 
-Set these on the host (see `.env.example`):
+The site deploys from the default branch to https://www.mikepankey.com on Vercel, so **every push to that branch goes live**. Optional settings on the host (see `.env.example`):
 
-- `SITE_URL`: the live domain. **Until it is set, every page is `noindex` and robots.txt blocks crawlers.** Setting it turns on canonicals, sitemap and indexing.
+- `SITE_URL`: overrides the domain in `site-url.mjs`. Vercel's production build is indexable without it. Preview and local builds are always `noindex` unless it is set.
 - `PUBLIC_LEAD_ENDPOINT`: receives the contact form as a JSON POST (`name, phone, email, topic, state, message, consent, source`). It must allow cross-origin requests. Until it is set, the form opens a pre-filled email.
 
 ## Where things are
